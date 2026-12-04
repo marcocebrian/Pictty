@@ -92,6 +92,15 @@ enum DevScript {
             app.showSettings(at: SettingsView.Section(rawValue: text) ?? .viewing)
         case "closeaux": NSApp.windows.filter { $0 !== c.window && $0.isVisible }.forEach { $0.close() }
         case "reveal": c.revealChrome()
+        case "wheel":
+            // wheel <lines> [cmd]: a mouse wheel notch (or several) over the canvas centre.
+            let lines = Int32(n.first ?? 1)
+            if let cg = CGEvent(scrollWheelEvent2Source: nil, units: .line, wheelCount: 1, wheel1: lines, wheel2: 0, wheel3: 0) {
+                cg.location = c.window.map { CGPoint(x: $0.frame.midX, y: NSScreen.screens[0].frame.maxY - $0.frame.midY) } ?? .zero
+                cg.timestamp = clock_gettime_nsec_np(CLOCK_UPTIME_RAW)
+                if text.contains("cmd") { cg.flags = .maskCommand }
+                if let e = NSEvent(cgEvent: cg) { canvas.scrollWheel(with: e) }
+            }
         case "focus": c.window?.makeKeyAndOrderFront(nil); NSApp.activate(ignoringOtherApps: true)
         case "state":
             print("state items=\(c.model.items.count) folder=\(c.model.folderURL?.path ?? "-") sheet=\(c.window?.attachedSheet != nil) sandbox=\(FolderAccess.isSandboxed) frame=\(c.window.map { NSStringFromRect($0.frame) } ?? "-") zoom=\(c.model.zoomLabel) comparing=\(c.model.isComparing) chrome=\(c.model.chromeVisible) min=\(Int(c.window?.contentMinSize.width ?? 0)) strip=\(c.model.comparePickerOpen) enlargestrip=\(c.model.enlargePickerOpen)")

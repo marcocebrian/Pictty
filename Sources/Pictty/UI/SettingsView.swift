@@ -261,6 +261,14 @@ struct SettingsView: View {
                 Row("Wrap around", "After the last picture comes the first", "arrow.triangle.2.circlepath") {
                     Toggle("", isOn: $prefs.loopFolder).toggleStyle(.switch).labelsHidden()
                 }
+                Row("Mouse wheel", prefs.scrollAction == .zoom
+                    ? "Zooms around the pointer; a trackpad or Magic Mouse pans, pinch zooms"
+                    : "Pans a zoomed picture, otherwise goes to the next or previous one", "computermouse") {
+                    Picker("", selection: $prefs.scrollAction) {
+                        ForEach(ScrollAction.allCases) { Text(L($0.title)).tag($0) }
+                    }
+                    .labelsHidden().frame(width: 170)
+                }
             }
             if FolderAccess.isSandboxed { FolderAccessRows() }
             Group_ {

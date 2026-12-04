@@ -123,6 +123,7 @@ final class CanvasView: NSView {
     var picking = false { didSet { if oldValue != picking { window?.invalidateCursorRects(for: self) } } }
     private var rotationAccum: CGFloat = 0
     var syncZoom = true
+    var scrollAction: ScrollAction = .zoom
     var animateTransitions = false
 
     private let wipeLine = CALayer()
@@ -977,15 +978,23 @@ final class CanvasView: NSView {
         propagate(from: i, animated: animated)
     }
 
-    /// Scrolling pans when the picture overflows its pane, otherwise it flips pictures. It never zooms.
+    /// A mouse wheel, or any scroll with ⌘ held, zooms around the pointer (unless the wheel is set
+    /// to change pictures). Trackpad and Magic Mouse scrolling pans a picture that overflows its
+    /// pane; otherwise it changes pictures only when the wheel is set to, and does nothing when it zooms.
     override func scrollWheel(with e: NSEvent) {
-        let i = paneIndex(at: convert(e.locationInWindow, from: nil))
+        let point = convert(e.locationInWindow, from: nil)
+        let i = paneIndex(at: point)
+        let wheel = !e.hasPreciseScrollingDeltas
+        if e.modifierFlags.contains(.command) || (scrollAction == .zoom && wheel) {
+            wheelZoom(e, pane: i, at: point)
+            return
+        }
         if isPannable(pane: i) {
             let k: CGFloat = e.hasPreciseScrollingDeltas ? 1 : 16
             pan(pane: i, dx: e.scrollingDeltaX * k, dy: e.scrollingDeltaY * k)
             return
         }
-        guard e.momentumPhase.isEmpty else { return }
+        guard scrollAction == .browse, e.momentumPhase.isEmpty else { return }
         let d = abs(e.scrollingDeltaX) > abs(e.scrollingDeltaY) ? e.scrollingDeltaX : e.scrollingDeltaY
         if e.hasPreciseScrollingDeltas, !e.phase.isEmpty {
             if e.phase.contains(.began) || e.phase.contains(.mayBegin) { swipeAccum = 0; swipeFired = false }
@@ -998,6 +1007,18 @@ final class CanvasView: NSView {
             lastWheelStep = e.timestamp
             delegate?.canvasRequestsStep(d > 0 ? -1 : 1, pane: i)
         }
+    }
+
+    /// Each wheel notch is about 10%; a precise scroll (⌘ on a trackpad) zooms in proportion.
+    private func wheelZoom(_ e: NSEvent, pane i: Int, at point: CGPoint) {
+        guard panes.indices.contains(i), e.momentumPhase.isEmpty else { return }
+        let d = abs(e.scrollingDeltaX) > abs(e.scrollingDeltaY) ? e.scrollingDeltaX : e.scrollingDeltaY
+        guard d != 0 else { return }
+        // Wheel away from you zooms in, whatever the natural scrolling setting.
+        let away = e.isDirectionInvertedFromDevice ? -d : d
+        let notches = e.hasPreciseScrollingDeltas ? away / 30 : max(-3, min(3, away))
+        zoom(pane: i, to: panes[i].vp.scale * pow(1.1, notches), about: point)
+        delegate?.canvasViewportChanged(pane: i)
     }
 
     /// Trackpad pinch zooms around the fingers.

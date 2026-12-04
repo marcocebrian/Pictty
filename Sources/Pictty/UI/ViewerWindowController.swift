@@ -153,6 +153,7 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
         canvas.delegate = self
         canvas.syncPan = prefs.syncPan
         canvas.syncZoom = prefs.syncZoom
+        canvas.scrollAction = prefs.scrollAction
         canvas.compareLayout = prefs.compareLayout
         canvas.animateTransitions = prefs.animateTransitions
         container.addSubview(canvas)
@@ -486,6 +487,7 @@ final class ViewerWindowController: NSWindowController, NSWindowDelegate {
         on(prefs.$recursive) { c, _ in c.rescanFolder() }
         on(prefs.$syncPan) { c, on in c.canvas.syncPan = on }
         on(prefs.$syncZoom) { c, on in c.canvas.syncZoom = on }
+        on(prefs.$scrollAction) { c, action in c.canvas.scrollAction = action }
         on(prefs.$compareLayout) { c, layout in if c.canvas.compareLayout != layout, c.model.isComparing { c.setLayout(layout) } }
         on(prefs.$slideshowInterval) { c, _ in
             guard c.slideshowTimer != nil else { return }

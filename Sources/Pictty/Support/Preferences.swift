@@ -11,6 +11,7 @@ final class Preferences: ObservableObject {
         static let compareLayout = "compareLayout"
         static let syncPan = "syncPan"
         static let syncZoom = "syncZoom"
+        static let scrollAction = "scrollAction"
         static let showFilmstrip = "showFilmstrip"
         static let filmstripPinned = "filmstripPinned"
         static let loopFolder = "loopFolder"
@@ -43,6 +44,7 @@ final class Preferences: ObservableObject {
     @Published var compareLayout: CompareLayout = .sideBySide { didSet { store(compareLayout.rawValue, Key.compareLayout) } }
     @Published var syncPan = true { didSet { store(syncPan, Key.syncPan) } }
     @Published var syncZoom = true { didSet { store(syncZoom, Key.syncZoom) } }
+    @Published var scrollAction: ScrollAction = .zoom { didSet { store(scrollAction.rawValue, Key.scrollAction) } }
     @Published var showFilmstrip = true { didSet { store(showFilmstrip, Key.showFilmstrip) } }
     @Published var filmstripPinned = false { didSet { store(filmstripPinned, Key.filmstripPinned) } }
     @Published var loopFolder = true { didSet { store(loopFolder, Key.loopFolder) } }
@@ -104,6 +106,7 @@ final class Preferences: ObservableObject {
         compareLayout = defaults.string(forKey: Key.compareLayout).flatMap(CompareLayout.init(rawValue:)) ?? .sideBySide
         syncPan = bool(Key.syncPan, true)
         syncZoom = bool(Key.syncZoom, true)
+        scrollAction = defaults.string(forKey: Key.scrollAction).flatMap(ScrollAction.init(rawValue:)) ?? .zoom
         showFilmstrip = bool(Key.showFilmstrip, true)
         filmstripPinned = bool(Key.filmstripPinned, false)
         loopFolder = bool(Key.loopFolder, true)

@@ -101,6 +101,23 @@ enum ChromeBehavior: String, CaseIterable, Identifiable, Codable {
     }
 }
 
+/// What a mouse wheel does over the picture.
+enum ScrollAction: String, CaseIterable, Identifiable, Codable {
+    /// The wheel zooms around the pointer; trackpad and Magic Mouse scrolling only pans.
+    case zoom
+    /// Scrolling pans a zoomed picture and otherwise changes pictures (Pictty 1.7 and earlier).
+    case browse
+
+    var id: String { rawValue }
+
+    var title: String {
+        switch self {
+        case .zoom: "Zooms"
+        case .browse: "Changes pictures"
+        }
+    }
+}
+
 // MARK: - Information panel
 
 /// How the panel draws the picture's tones.

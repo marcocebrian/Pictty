@@ -26,6 +26,7 @@ struct ShortcutsView: View {
             (["⌘", "+"], "Zoom in"),
             (["⌘", "−"], "Zoom out"),
             (["⌘", "0"], "Back to the zoom mode"),
+            (["⌘", "scroll"], "Zoom at the pointer, with any mouse or trackpad"),
             (["↑", "↓"], "Pan a zoomed picture"),
         ]),
         Group(title: "Look closer", symbol: "eyedropper", colors: [Color(hex: 0xFBBC04), Color(hex: 0xF57C3B)], rows: [
